@@ -7,3 +7,6 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "667593620707",
   appId: "1:667593620707:web:e4636a51c94ed8f0cfd9d6"
 };
+
+// 관리자(기록 지우기)로 쓸 구글 계정 이메일. firestore.rules 안의 이메일과 똑같이 적어 주세요.
+window.ADMIN_EMAIL = "deebeeja77@gmail.com";
