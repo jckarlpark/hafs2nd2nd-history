@@ -109,6 +109,9 @@ body.bv .lbcard h2{font-size:28px}body.bv .lb li{padding:14px 8px}body.bv .lb li
 .btn.sm{min-height:34px;padding:0 10px;font-size:13px;margin-left:4px}
 .adm{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:12px}
 .more{text-align:center;margin-top:10px}
+.tl h3{margin:22px 0 6px;font-size:17px;color:var(--omr)}
+.tl div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.tl b{font-family:Archivo,"Noto Sans KR",sans-serif}
 .lb .empty{color:var(--soft);font-size:14px;padding:10px 0}
 @media(max-width:600px){.grid8{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:62px}.opts{grid-template-columns:minmax(0,1fr)}.wl div{grid-template-columns:6.5em minmax(0,1fr)}.clock,.pts{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -388,7 +391,7 @@ function setup(){
   <div id="numbox"><h2>문제 수</h2><div class="chips">${["10","20","30","50","전체"].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${num===n}">${n==="전체"?n:n+'문제'}</button>`).join('')}</div></div>
   <div id="nickbox"><h2>닉네임</h2><input class="nick" id="nk" maxlength="12" placeholder="순위표에 올라갈 이름" value="${esc(nick)}" autocomplete="off">
    <p class="meta" id="nkmsg" style="margin:6px 0 0">언제든 바꿀 수 있어요. 기록은 한 사람당 하나라서, 바꾸면 순위표의 내 이름도 같이 바뀌어요.</p></div>
-  <div class="row"><span class="meta" id="cnt"></span><button class="btn hot" id="go">시작하기</button></div></div>`;
+  <div class="row"><span class="meta" id="cnt"></span><span><button class="btn ghost" id="tlb">연표로 외우기</button> <button class="btn hot" id="go">시작하기</button></span></div></div>`;
   const upd=()=>{
     const g=mode==='game';$('#numbox').hidden=g;$('#rangebox').hidden=g;$('#nickbox').hidden=!g;
     $('#mdesc').textContent=g?`${GAME_SEC}초 동안 사건에 맞는 연도 카드를 찾아요. 빨리 맞힐수록, 연속으로 맞힐수록 점수가 커지고, 틀리면 3초가 깎여요.`:mode==='mc'?'보기 4개 중에서 고르기 · 점수 기록 없이 차분하게':'연도를 직접 입력하기 · 점수 기록 없이 차분하게';
@@ -402,6 +405,7 @@ function setup(){
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;app.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));upd()});
   app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{num=b.dataset.n;app.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.n===num));upd()});
   $('#nk').oninput=upd;
+  $('#tlb').onclick=timeline;
   $('#nk').onkeydown=e=>{if(e.key==='Enter'&&!$('#go').disabled)$('#go').click()};
   $('#go').onclick=async()=>{
     if(mode==='game'){
@@ -414,6 +418,15 @@ function setup(){
   upd();
 }
 
+/* ---------- 연표 (게임·연습 중에는 못 봄) ---------- */
+function timeline(){
+  done=true;stopGame();bar.style.width='0';$('#meta').textContent='연표';
+  const y0=d=>parseInt(d[0],10), back='<div class="row" style="margin:0 0 6px"><button class="btn ghost hm">처음으로</button></div>';
+  app.innerHTML=`<div class="q tl">${back}${GROUPS.slice(1).map(g=>`<h3>${esc(g)}</h3>`+D.filter(d=>d[3]===g).sort((a,b)=>y0(a)-y0(b)).map(d=>`<div><b>${esc(d[1])}</b><span>${esc(d[2])}</span></div>`).join('')).join('')}${back}</div>`;
+  app.querySelectorAll('.hm').forEach(b=>b.onclick=setup);
+  window.scrollTo(0,0);
+}
+   
 /* ---------- 연습 모드 ---------- */
 function start(list){Q=shuf(list);i=0;score=0;wrong=[];ask()}
 function ask(){
