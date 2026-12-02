@@ -272,7 +272,7 @@ const LID=ls.get('yrq-lid',null)||(()=>{const v='l'+Math.random().toString(36).s
 const shared=()=>!!(fdb&&uid&&lbState==='ok');
 const clean=v=>({nick:String(v.nick||'').slice(0,12),score:Math.max(0,Math.floor(Number(v.score)||0)),combo:Math.max(0,Math.floor(Number(v.combo)||0)),range:String(v.range||'').slice(0,60)});
 const myKey=()=>shared()?uid:LID;
-const rowsAll=()=>(shared()?board:Object.entries(local).map(([id,r])=>({id,...clean(r)}))).slice().sort((a,b)=>b.score-a.score);
+const rowsAll=()=>(shared()?board:Object.entries(local).map(([id,r])=>({id,...clean(r)}))).filter(r=>r.range==='전체').sort((a,b)=>b.score-a.score);
 function renderLB(){
   const el=$('#lb'), note=$('#lbnote');
   const all=rowsAll(), bv=document.body.classList.contains('bv'), rows=all.slice(0,showAll&&!bv?all.length:10);
