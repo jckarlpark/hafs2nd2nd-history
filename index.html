@@ -442,7 +442,7 @@ function ask(){
   else{const ti=$('#ti');ti.focus();$('#tf').onsubmit=e=>{e.preventDefault();if(!done&&ti.value.trim())judge(ti.value.trim())}}
   $('#quit').onclick=setup;$('#nx').onclick=next;
 }
-const norm=v=>v.replace(/\s|년(?!대)/g,'').replace(/[–—-]/g,'~');
+const norm=v=>{const m=v.replace(/[–—-]/g,'~').replace(/[^0-9~대]/g,'').match(/^\d{4}(~\d{4})?대?/);return m?m[0]:v.trim()};
 function judge(v,btn){
   if(done)return;done=true;const [y,dt,t]=Q[i];const ok=norm(v)===norm(y);
   if(ok)score++;else wrong.push(Q[i]);
